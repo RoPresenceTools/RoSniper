@@ -3,11 +3,11 @@ import sys
 import time
 import json
 import getpass
-import requests
 import platform
-import pyperclip
-import webbrowser
-import browser_cookie3
+lazy import requests
+lazy import pyperclip
+lazy import webbrowser
+lazy import browser_cookie3
 
 from sys import exit
 from pathlib import Path
@@ -851,6 +851,7 @@ while True:
                 time.sleep(config["delay"])
             else:
                 client_exception(f"<{req.status_code}> {errors["requests.exceptions.ConnectionError"]}")
+                time.sleep(config["delay"])
         except requests.exceptions.ConnectionError:
             client_exception(f"{errors["requests.exceptions.ConnectionError"]} Retrying in 1s...")
             wait(1)
