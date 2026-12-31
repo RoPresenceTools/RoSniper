@@ -1163,7 +1163,7 @@ while True:
                 time.sleep(config["delay"])
 
             if sigkill:
-                break
+                raise KeyboardInterrupt
         except requests.exceptions.ConnectionError:
             client_exception(f"{errors["requests.exceptions.ConnectionError"]} Retrying in 1s...")
             wait(1)
