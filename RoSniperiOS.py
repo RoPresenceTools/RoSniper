@@ -13,6 +13,7 @@ CHANGELOG = """
     - Removed Windows-specific functions
     - Removed the ability to fetch the .ROBLOSECURITY cookie from your clipboard
     - Removed the ability to fetch the .ROBLOSECURITY cookie from a browser
+    - Removed the ability to create a ZSH alias
 
 {bold}Version 3.1.0{end}
     - Removed the {underline}/donate{end} command
@@ -325,19 +326,6 @@ DOCS = """
 {underline}/addAccount{end} ({underline}/add{end})
     -> Adds a new account to config.json and restarts RoSniper
 
-{underline}/alias{end}
-    -> Adds the ZSH alias <{underline}snipe{end}> to access RoSniper through the terminal
-    -> Possible arguments for <{underline}snipe{end}> {bold}(or RoSniper in general, this alias is not needed!){end}:
-        - No arguments to open the RoSniper menu
-        - One user to snipe a singular user
-        - Multiple users, seperated by commas (no spaces) to snipe multiple users
-        - A / command to quickly run a command in RoSniper
-            - Commands with arguments can also run through the alias!
-        - {bold}-d{end} to enable Decline First Server
-        - {bold}-m{end} to enable the monitoring-only mode
-    -> If you change the location of your RoSniper executable, you will need to regenerate the alias.
-    {bold}-> This command is only available on macOS systems. Command-line arguments are available on all supported operating systems.{end}
-
 {underline}/changelog{end}
     -> Shows the RoSniper changelog
 
@@ -391,7 +379,7 @@ if getattr(sys, 'frozen', False):
     if len(sys.argv) >= 2 and sys.argv[0] == sys.argv[1]:
         sys.argv.pop(1)
 
-version = "3.1.0"
+version = "4.0.0-r1"
 os.chdir(os.path.dirname(__file__))
 
 config_path = f"config.json"
@@ -801,25 +789,11 @@ def run_command(command):
     elif command in ["/m", "/monitoring"]:
         decline_first_server = False
         monitoring = False if monitoring else True
-    elif command == "/alias":
-        clear()
-        snipe_alias = f"alias snipe='python3 {__file__}'"
-
-        print(f"{gold}[Add ZSH Alias]{end}")
-        print(f"The alias <snipe> will be created, which will point to RoSniper.")
-        print(f"See /docs for more information on the alias.")
-        print(f"To remove the <snipe> alias, delete the entry from ~/Documents/.profile.")
-
-        print(f"\n{bold}Full Alias Code: '{snipe_alias}'{end}")
-        input(f"Press ENTER to confirm adding the alias <{underline}snipe{end}> to your ZSH aliases. ")
-        os.system(f"echo \"{snipe_alias}\" >> ~/Documents/.profile")
-        wait(1, f"\n{underline}Successfully added the <snipe> alias.{end}")
-        return
     elif command in ["/settings"]:
         change_settings()
     else:
         similar_commands = []
-        list_of_commands = ["/add", "/addaccount", "/alias", "/changelog", "/del", "/df", "/declinefirst", "/docs", "/help", "/m", "/monitoring", "/logout", "/s", "/switch"]
+        list_of_commands = ["/add", "/addaccount", "/changelog", "/del", "/df", "/declinefirst", "/docs", "/help", "/m", "/monitoring", "/logout", "/s", "/switch"]
         for cmd in list_of_commands:
             if command in cmd or cmd in command:
                 similar_commands += [cmd]
