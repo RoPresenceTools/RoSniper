@@ -1168,7 +1168,10 @@ while True:
             client_exception(f"{errors["requests.exceptions.ConnectionError"]} Retrying in 1s...")
             wait(1)
         except KeyboardInterrupt:
-            if monitoring and input("\nENTER detected. Type \"c\" + ENTER to continue or press ENTER again when you are done copying information. ") == "c":
+            if monitoring and input("ENTER detected. Type \"c\" + ENTER to continue or press ENTER again when you are done copying information. ") == "c":
+                sigkill = 0
+                watchdog_thread = threading.Thread(target=stop_thread)
+                watchdog_thread.start()
                 continue
             break
         except Exception as e:
