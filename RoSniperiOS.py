@@ -8,7 +8,7 @@ from sys import exit
 
 CHANGELOG = """
 {gold}{bold}[Changelog]{end}
-{green}{bold}Version 4.0.0{end}
+{green}{bold}Version iOS-r4{end}
     - Added {underline}/exit{end}
     - Reworked the entire app to work on iOS (a-shell)
     - Removed Windows-specific functions
@@ -333,18 +333,21 @@ DOCS = """
 {underline}/cmds{end} ({underline}/help{end})
     -> Shows this window
 
-{underline}/del{end} [RECENT_USER] | [RECENT_USER_INDEX] | *
+{underline}/del{end} [RECENT_USER_INDEX] | [RECENT_USER] | *
     -> Deletes a specific user or all users from the Recent Users list
-
+    -> Possible arguments (choose 1):
+        - A valid recent user index (integer)
+        - A valid recent username (string)
+    
 {underline}/logout{end} (*)
     -> Removes current account or all accounts from config.json
 
-{underline}/switch{end} [MAX_LENGTH] ({underline}/s{end})
+{underline}/switch{end} ({underline}/s{end}) [COOKIE_ID] | [USERNAME]
     -> Switches accounts without re-authenticating with your cookie
-    -> Possible arguments:
-        - Nothing (type: None)
-        - A valid cookie ID (type: int)
-        - A valid username (type: str)
+    -> Possible arguments (choose 1):
+        - Nothing
+        - A valid cookie ID (integer)
+        - A valid username (string)
 
 {gold}[Temporary Commands]{end}
 The effects of these commands only last for one sniping session.
@@ -380,7 +383,7 @@ if getattr(sys, 'frozen', False):
     if len(sys.argv) >= 2 and sys.argv[0] == sys.argv[1]:
         sys.argv.pop(1)
 
-version = "4.0.0-r3"
+version = "iOS-r4 (3.1.0)"
 os.chdir(os.path.dirname(__file__))
 
 config_path = f"config.json"
@@ -566,7 +569,7 @@ def change_settings():
         print(f"[7] Easter Egg Enabled ({bold}{"ON" if config["easter_egg_enabled"] else "OFF"}{end})")
         print(f"[8] Easter Egg Username ({bold}@{config["easter_egg_user"]}{end})")
         
-        print(f"\nType '' to return to the main menu or to cancel any changes.")
+        print(f"\nPress ENTER to exit this menu or to cancel any changes.")
         setting_id = input("Enter a number to change the respective setting: ").strip()
 
         if setting_id == "":
@@ -1009,8 +1012,8 @@ while True:
                 print(f"[{user + 1}] {bold}{config["recent_users"][user]}{end}")
             
             if len(config["recent_users"]) == 0 and config["show_tips"]:
-                print("No saved users! Join-snipe some users to save them to this list!")
-                print(f"You can save up to {config["recent_users_length"]} users in this list{" by default. Run /set [MAX_LENGTH] to change this." if config["recent_users_length"] == 5 else "."}")
+                print("Join-snipe some users to save them here.")
+                print(f"You can save up to {config["recent_users_length"]} users here{f" by default.\nRun {underline}/settings{end} > [4] to change this." if config["recent_users_length"] == 5 else "."}")
             elif len(config["recent_users"]) == 0:
                 print("No saved users!")
 
@@ -1027,7 +1030,7 @@ while True:
 
     try:
         if len(sys.argv) == 1:
-            user = input(f"Enter a username, recent user ID, or command{", hax0r" if usernames[id].lower() == config["easter_egg_user"].lower() else ""}: ").lower().strip()
+            user = input(f"Enter a username, recent user index, or command{", hax0r" if (usernames[id].lower() == config["easter_egg_user"].lower() and config["easter_egg_enabled"]) else ""}:\n> ").lower().strip()
             nl = "\n"
         else:
             user = " ".join(sys.argv[1:]).lower()
@@ -1052,7 +1055,7 @@ while True:
     except KeyboardInterrupt:
         exit(0)
 
-    # check if the user enters a recent User ID
+    # check if the user enters a recent User Index
     users = user.replace(" ", "").split(",")
     if "" in users:
         users.remove("")
