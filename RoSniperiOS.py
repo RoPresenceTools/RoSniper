@@ -380,7 +380,7 @@ if getattr(sys, 'frozen', False):
     if len(sys.argv) >= 2 and sys.argv[0] == sys.argv[1]:
         sys.argv.pop(1)
 
-version = "4.0.0-r2"
+version = "4.0.0-r3"
 os.chdir(os.path.dirname(__file__))
 
 config_path = f"config.json"
@@ -709,7 +709,7 @@ def run_command(command):
             cur_tips=config["show_tips"],
             cur_method=config["verify_method"]
         ))
-        input("\nPress ENTER to return to the main menu. ")
+        input("Press ENTER to return to the main menu. ")
     elif command.startswith("/del "):
         if config["recent_users"] == []:
             wait(0.75, f"{nl}{underline}There are no Recent Users to delete.{end}")
