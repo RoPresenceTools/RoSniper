@@ -5,7 +5,6 @@ import json
 import requests
 import threading
 from sys import exit
-from pathlib import Path
 
 CHANGELOG = """
 {gold}{bold}[Changelog]{end}
@@ -395,9 +394,7 @@ if getattr(sys, 'frozen', False):
 version = "3.1.0"
 os.chdir(os.path.dirname(__file__))
 
-config_dir = Path("RoSniper")
-config_dir.mkdir(parents=True, exist_ok=True)
-config_path = f"{config_dir}/config.json"
+config_path = f"config.json"
 
 gold = "\033[0;33m"
 bold = "\033[1m"
