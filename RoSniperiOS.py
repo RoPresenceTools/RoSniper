@@ -9,6 +9,7 @@ from sys import exit
 CHANGELOG = """
 {gold}{bold}[Changelog]{end}
 {green}{bold}Version 4.0.0{end}
+    - Added {underline}/exit{end}
     - Reworked the entire app to work on iOS (a-shell)
     - Removed Windows-specific functions
     - Removed the ability to fetch the .ROBLOSECURITY cookie from your clipboard
@@ -379,7 +380,7 @@ if getattr(sys, 'frozen', False):
     if len(sys.argv) >= 2 and sys.argv[0] == sys.argv[1]:
         sys.argv.pop(1)
 
-version = "4.0.0-r1"
+version = "4.0.0-r2"
 os.chdir(os.path.dirname(__file__))
 
 config_path = f"config.json"
@@ -791,9 +792,11 @@ def run_command(command):
         monitoring = False if monitoring else True
     elif command in ["/settings"]:
         change_settings()
+    elif command == "/exit":
+        exit(0)
     else:
         similar_commands = []
-        list_of_commands = ["/add", "/addaccount", "/changelog", "/del", "/df", "/declinefirst", "/docs", "/help", "/m", "/monitoring", "/logout", "/s", "/switch"]
+        list_of_commands = ["/add", "/addaccount", "/changelog", "/del", "/df", "/declinefirst", "/docs", "/exit", "/help", "/m", "/monitoring", "/logout", "/s", "/switch"]
         for cmd in list_of_commands:
             if command in cmd or cmd in command:
                 similar_commands += [cmd]
@@ -821,7 +824,7 @@ def client():
         print(f"{gold}[Times Checked: {checks_since_start}] [Account: @{usernames[id]}]{end}")
         if monitoring:
             print(f"{bold}You're currently in Monitoring Only Mode. Join-sniping is disabled.{end}")
-            print("Press CTRL+C at any time to copy information.\n")
+            print("Press ENTER at any time to copy information.\n")
         elif decline_first_server:
             print(f"{bold}You're currently using Decline First Server.{end}")
             print(f"The first server the priority user (@{users[current_user]}) joins will be declined.\n")
@@ -884,7 +887,7 @@ def client_exception(error):
 # if arguments are passed, close RoSniper on restart
 clear()
 if "!close_after_restart" in sys.argv:
-    exit()
+    exit(0)
 
 # save/load config file and verify it
 if os.path.exists(config_path):
@@ -946,13 +949,13 @@ if len(sys.argv) > 1:
             id = int(arg[2:]) - 1
             if len(config["cookies"]) < (id + 1):
                 wait(1, f"{underline}Invalid Account ID. The highest usable Account ID is {len(config["cookies"])}.{end}")
-                exit()
+                exit(1)
 
             account_set_by_argument = True
             set_account(id)
         elif "-a" in arg and not arg.replace("-a", "").isdecimal():
             wait(1, f"{underline}Please enter a numeric Account ID.{end}")
-            exit()
+            exit(1)
         else:
             continue
     sys.argv = [arg for arg in sys.argv if not arg in ("-m", "-d") and not arg.startswith("-a")]
@@ -962,7 +965,7 @@ for i, cookie in enumerate(config["cookies"][:]):
     if account_set_by_argument and i == id:
         if not check_cookie(config["cookies"][i]):
             wait(1, f"{underline}The selected account has an invalid cookie.{end}")
-            exit()
+            exit(1)
     if config["verify_method"] == "all" and not account_set_by_argument:
         if check_cookie(cookie):
             display_names += [cookie["display_name"]]
@@ -990,15 +993,15 @@ while True:
 
     if len(sys.argv) == 1:
         print(f"{gold}{bold}[RoSniper]{end}")
-        print(f"Version {version} ({"binary" if getattr(sys, 'frozen', False) else "source"})")
-        print("Join-snipes accounts that the logged-in user can join!")
+        print(f"Version {version}")
+        print("Join-snipes accounts that you can join!")
         print(f"Cookie verification method: {config["verify_method"].replace("prog", "progressive")}")
 
         if config["show_tips"] == True:
             print(f"{gold}\n[Tips]{end}")
-            print("  - Type /changelog to view RoSniper's latest updates.")
-            print("  - Type /help or /docs if you're confused by a command/setting.")
-            print("  - Type /settings to change any of RoSniper's settings!")
+            print("  - Type /changelog to view the latest updates.")
+            print("  - Type /help for documentation for commands.")
+            print("  - Type /settings to customize RoSniper!")
 
         if config["show_recent_users"]:
             print(f"\n{gold}[Recent Users]{end}")
@@ -1038,7 +1041,7 @@ while True:
             else:
                 sys.argv.remove(-1)
     except KeyboardInterrupt:
-        exit()
+        exit(0)
 
     # run commands
     try:
@@ -1047,7 +1050,7 @@ while True:
             run_command(user)
             continue
     except KeyboardInterrupt:
-        exit()
+        exit(0)
 
     # check if the user enters a recent User ID
     users = user.replace(" ", "").split(",")
@@ -1098,7 +1101,7 @@ while True:
         err = f"{type(e).__module__}.{type(e).__name__}"
         if err in errors.keys():
             wait(1.5, f"{underline}{errors[err]}{end}")
-            exit()
+            exit(1)
         else:
             wait(1.5, f"{underline}An error has occured: {err}{end}")
 
@@ -1142,7 +1145,7 @@ while True:
             client_exception(f"{errors["requests.exceptions.ConnectionError"]} Retrying in 1s...")
             wait(1)
         except KeyboardInterrupt:
-            if monitoring and input("ENTER detected. Type \"c\" + ENTER to continue or press ENTER again when you are done copying information. ") == "c":
+            if monitoring and input(f"{bold}ENTER detected. You can:{end}\n- press \"c\" + ENTER to continue\n- press ENTER to stop\n> ") == "c":
                 sigkill = 0
                 watchdog_thread = threading.Thread(target=stop_thread)
                 watchdog_thread.start()
