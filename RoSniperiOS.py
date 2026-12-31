@@ -8,7 +8,7 @@ from sys import exit
 
 CHANGELOG = """
 {gold}{bold}[Changelog]{end}
-{green}{bold}Version iOS-r4{end}
+{green}{bold}Version iOS-r5 (3.1.0){end}
     - Added {underline}/exit{end}
     - Reworked the entire app to work on iOS (a-shell)
     - Removed Windows-specific functions
@@ -383,7 +383,7 @@ if getattr(sys, 'frozen', False):
     if len(sys.argv) >= 2 and sys.argv[0] == sys.argv[1]:
         sys.argv.pop(1)
 
-version = "iOS-r4 (3.1.0)"
+version = "iOS-r5 (3.1.0)"
 os.chdir(os.path.dirname(__file__))
 
 config_path = f"config.json"
@@ -1002,9 +1002,9 @@ while True:
 
         if config["show_tips"] == True:
             print(f"{gold}\n[Tips]{end}")
-            print("  - Type /changelog to view the latest updates.")
-            print("  - Type /help for documentation for commands.")
-            print("  - Type /settings to customize RoSniper!")
+            print(f"  - Type {underline}/changelog{end} to view the latest updates.")
+            print(f"  - Type {underline}/help{end} for documentation for commands.")
+            print(f"  - Type {underline}/settings{end} to customize RoSniper!")
 
         if config["show_recent_users"]:
             print(f"\n{gold}[Recent Users]{end}")
@@ -1093,7 +1093,7 @@ while True:
         faulty_users = [user for user in users if user not in unames]
         if len(faulty_users) > 0:
             [delete_recent_user(user) for user in faulty_users]
-            wait(1.5, f"{underline}{nl}We searched far and wide, but these users don't exist: [@{", @".join(faulty_users)}]{end}")
+            wait(1.5, f"{underline}{nl}These users don't exist: [@{", @".join(faulty_users)}]{end}")
             continue
 
         user_id_map = dict(zip(unames, ids))
@@ -1132,15 +1132,22 @@ while True:
 
     while True:
         try:
+            start = time.time()
             checks_since_start += 1
             req = session.post(url="https://presence.roblox.com/v1/presence/users", json=data, timeout=5)
             if req.ok:
                 online_data = json.loads(req.text)
                 client()
-                time.sleep(config["delay"])
+                while (time.time() - start) < config["delay"]:
+                    time.sleep(0.001)
+                    if sigkill:
+                        raise KeyboardInterrupt
             else:
                 client_exception(f"<{req.status_code}> {errors["requests.exceptions.ConnectionError"]}")
-                time.sleep(config["delay"])
+                while (time.time() - start) < config["delay"]:
+                    time.sleep(0.001)
+                    if sigkill:
+                        raise KeyboardInterrupt
 
             if sigkill:
                 raise KeyboardInterrupt
@@ -1157,8 +1164,6 @@ while True:
         except Exception as e:
             err = f"{type(e).__module__}.{type(e).__name__}"
             client_exception(errors[err] if err in errors.keys() else f"An error has occured: {err}")
-            import traceback
-            traceback.print_exc()
             input("Press ENTER to return to the main menu. ")
             break
     session.close()
