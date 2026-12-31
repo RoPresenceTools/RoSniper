@@ -4,6 +4,7 @@
 *.spec
 *.DS_Store
 *.vscode
+RoSniper/
 RoSniper-*
 config.json
 launcher
